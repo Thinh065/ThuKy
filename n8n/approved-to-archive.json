@@ -1,0 +1,70 @@
+{
+  "name": "ThưKý — Sau khi duyệt → Tải phiếu Word (.docx) & lưu trữ",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "thuky-approved",
+        "options": {}
+      },
+      "id": "webhook-approved",
+      "name": "Webhook sự kiện document.approved",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{($env.THUKY_API_URL || 'http://127.0.0.1:8000') + '/api/documents/' + $json.body.doc_id + '/export/docx?masked=true'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{$env.THUKY_API_TOKEN || ''}}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "fetch-docx",
+      "name": "Tải phiếu Word (bản che PII an toàn)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "summary",
+              "value": "={{'Đã duyệt ' + $node['Webhook sự kiện document.approved'].json.body.doc_id + ' (' + $node['Webhook sự kiện document.approved'].json.body.partner + ') · ' + $node['Webhook sự kiện document.approved'].json.body.total_amount + ' đ'}}"
+            }
+          ]
+        }
+      },
+      "id": "format-done",
+      "name": "Tạo bản ghi lưu sổ / gửi thông báo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Webhook sự kiện document.approved": {
+      "main": [[{ "node": "Tải phiếu Word (bản che PII an toàn)", "type": "main", "index": 0 }]]
+    },
+    "Tải phiếu Word (bản che PII an toàn)": {
+      "main": [[{ "node": "Tạo bản ghi lưu sổ / gửi thông báo", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

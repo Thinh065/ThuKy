@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(GEMINI.md)",
+      "Read(./GEMINI.md)",
+      "Read(**/GEMINI.md)",
+      "Read(gemini.md)",
+      "Read(./gemini.md)",
+      "Read(**/gemini.md)",
+      "Edit(GEMINI.md)",
+      "Edit(./GEMINI.md)",
+      "Edit(**/GEMINI.md)",
+      "Write(GEMINI.md)",
+      "Write(./GEMINI.md)",
+      "Write(**/GEMINI.md)",
+      "Bash(*GEMINI.md*)",
+      "Bash(*gemini.md*)"
+    ]
+  }
+}

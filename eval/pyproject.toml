@@ -1,0 +1,18 @@
+[project]
+name = "thuky-eval"
+version = "0.0.1"
+description = "Sinh bộ hồ sơ giả có đáp án và chấm điểm trích xuất cho ThưKý"
+requires-python = ">=3.10"
+dependencies = [
+    "faker>=25.0",
+    "fpdf2>=2.7",
+    "pillow>=10.0",
+    "pydantic>=2.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["thuky_eval"]

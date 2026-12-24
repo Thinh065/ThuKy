@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+graphify-out/
+eval/data/
+eval/predictions/
+eval/reports/
+.thuky_data/
+apps/web/.next/
+apps/web/node_modules/
+apps/web/*.tsbuildinfo
+.env
+.env.local
+apps/web/.env.local

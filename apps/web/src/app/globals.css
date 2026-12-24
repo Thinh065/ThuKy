@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens chuẩn hóa từ docs/DESIGN.md (Editorial Financial Ops) */
+:root {
+  --bg-canvas: #efefed;
+  --bg-app: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f2;
+  --border-hairline: #e4e4e0;
+  --border-strong: #d1d1cb;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #5e5e66;
+  --accent-primary: #115e59;
+  --accent-primary-hover: #0f766e;
+  --accent-fg: #ffffff;
+  --pii-bg: #fef3c7;
+  --pii-fg: #92400e;
+  --pii-border: #d97706;
+  --status-ok: #15803d;
+  --status-err: #b91c1c;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root.dark {
+  --bg-canvas: #0d0e10;
+  --bg-app: #131417;
+  --bg-surface: #1a1c20;
+  --bg-subtle: #22252b;
+  --border-hairline: #272a30;
+  --border-strong: #3a3f49;
+  --text-primary: #f4f4f5;
+  --text-secondary: #b4b4bd;
+  --text-muted: #9a9aa6;
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-fg: #042f2e;
+  --pii-bg: rgba(245, 158, 11, 0.16);
+  --pii-fg: #fcd34d;
+  --pii-border: rgba(245, 158, 11, 0.5);
+  --status-ok: #22c55e;
+  --status-err: #f87171;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg-canvas: #0d0e10;
+    --bg-app: #131417;
+    --bg-surface: #1a1c20;
+    --bg-subtle: #22252b;
+    --border-hairline: #272a30;
+    --border-strong: #3a3f49;
+    --text-primary: #f4f4f5;
+    --text-secondary: #b4b4bd;
+    --text-muted: #9a9aa6;
+    --accent-primary: #14b8a6;
+    --accent-primary-hover: #2dd4bf;
+    --accent-fg: #042f2e;
+    --pii-bg: rgba(245, 158, 11, 0.16);
+    --pii-fg: #fcd34d;
+    --pii-border: rgba(245, 158, 11, 0.5);
+    --status-ok: #22c55e;
+    --status-err: #f87171;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  overflow-x: clip;
+  caret-color: var(--accent-primary);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Custom thin scrollbars aligned to palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-grid {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 1;
+  font-family: var(--font-vn-mono), ui-monospace, monospace;
+  border-radius: 4px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+/* Tactile press feedback (Emil Kowalski) — transform-only, sub-160ms */
+.pressable {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* React Bits Free SpotlightCard (opacity <= 0.06 per DESIGN.md) */
+.spotlight-dropzone {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-dropzone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out);
+  background: radial-gradient(
+    200px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent-primary) 6%, transparent),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-dropzone:hover::before {
+    opacity: 1;
+  }
+}

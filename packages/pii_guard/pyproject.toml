@@ -1,0 +1,13 @@
+[project]
+name = "pii-guard"
+version = "0.0.1"
+description = "Phát hiện, che và mở lại dữ liệu cá nhân tiếng Việt trước khi gọi LLM (planned – tuần 1)"
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pii_guard"]

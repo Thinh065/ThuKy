@@ -1,0 +1,119 @@
+{
+  "name": "ThưKý — Tự động nhận chứng từ (Email / Folder → API → Cảnh báo đối soát)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "thuky-intake",
+        "options": {}
+      },
+      "id": "webhook-intake",
+      "name": "Webhook nhận PDF chứng từ",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.THUKY_API_URL || 'http://127.0.0.1:8000'}}/api/documents/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{$env.THUKY_API_TOKEN || ''}}"
+            },
+            {
+              "name": "x-filename",
+              "value": "={{$binary.data.fileName || 'chung-tu.pdf'}}"
+            },
+            {
+              "name": "content-type",
+              "value": "application/pdf"
+            },
+            {
+              "name": "x-api-key",
+              "value": "={{$env.THUKY_API_TOKEN || ''}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data"
+      },
+      "id": "http-upload",
+      "name": "Đẩy vào ThưKý API (Che PII + Trích xuất)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.status}}",
+              "operation": "equals",
+              "value2": "needs_review"
+            }
+          ]
+        }
+      },
+      "id": "if-error",
+      "name": "Có lệch đối soát?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "message",
+              "value": "={{'[CẦN KIỂM] ' + $json.doc_id + ' (' + $json.partner + ') lệch đối soát — mở http://127.0.0.1:3000 để duyệt.'}}"
+            }
+          ]
+        }
+      },
+      "id": "format-alert",
+      "name": "Tạo thông báo cần kiểm (không chứa PII)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1040, 200]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "message",
+              "value": "={{'[SẴN SÀNG DUYỆT] ' + $json.doc_id + ' — ' + $json.partner + ' · ' + $json.total_amount + ' đ'}}"
+            }
+          ]
+        }
+      },
+      "id": "format-ok",
+      "name": "Đưa vào hàng đợi duyệt chuẩn",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1040, 400]
+    }
+  ],
+  "connections": {
+    "Webhook nhận PDF chứng từ": {
+      "main": [[{ "node": "Đẩy vào ThưKý API (Che PII + Trích xuất)", "type": "main", "index": 0 }]]
+    },
+    "Đẩy vào ThưKý API (Che PII + Trích xuất)": {
+      "main": [[{ "node": "Có lệch đối soát?", "type": "main", "index": 0 }]]
+    },
+    "Có lệch đối soát?": {
+      "main": [
+        [{ "node": "Tạo thông báo cần kiểm (không chứa PII)", "type": "main", "index": 0 }],
+        [{ "node": "Đưa vào hàng đợi duyệt chuẩn", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

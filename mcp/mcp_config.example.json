@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "thuky": {
+      "command": "uv",
+      "args": ["run", "--directory", "C:/Code/thuky", "python", "mcp/thuky_mcp.py"]
+    },
+    "basic-memory": {
+      "command": "basic-memory",
+      "args": ["mcp", "--project", "thuky"]
+    }
+  }
+}
